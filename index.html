@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usage Analytics Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="dark">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">◈</span>
+      <span class="brand-name">UsageIQ</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="overview">
+        <span class="nav-icon">▦</span><span class="nav-label">Overview</span>
+      </a>
+      <a href="#" class="nav-item" data-page="adoption">
+        <span class="nav-icon">⬆</span><span class="nav-label">Adoption</span>
+      </a>
+      <a href="#" class="nav-item" data-page="health">
+        <span class="nav-icon">◉</span><span class="nav-label">Health Score</span>
+      </a>
+      <a href="#" class="nav-item" data-page="trends">
+        <span class="nav-icon">∿</span><span class="nav-label">Trends</span>
+      </a>
+      <a href="#" class="nav-item" data-page="distribution">
+        <span class="nav-icon">◔</span><span class="nav-label">Distribution</span>
+      </a>
+      <a href="#" class="nav-item" data-page="insights">
+        <span class="nav-icon">✦</span><span class="nav-label">Insights</span>
+      </a>
+      <a href="#" class="nav-item" data-page="explorer">
+        <span class="nav-icon">⊞</span><span class="nav-label">Explorer</span>
+      </a>
+      <a href="#" class="nav-item" data-page="historical">
+        <span class="nav-icon">≡</span><span class="nav-label">Historical</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+        <span id="themeIcon">☀</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div class="breadcrumb">
+          <span class="breadcrumb-root">UsageIQ</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current" id="breadcrumbCurrent">Overview</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="filter-group" id="globalFilters">
+          <label class="filter-label">Metrics</label>
+          <select id="metricFilter" class="filter-select" multiple>
+            <option value="all" selected>All Metrics</option>
+          </select>
+          <label class="filter-label">Period</label>
+          <select id="dateRangeFilter" class="filter-select">
+            <option value="all">All Months</option>
+            <option value="3">Last 3 Months</option>
+            <option value="6">Last 6 Months</option>
+          </select>
+        </div>
+        <div class="data-status" id="dataStatus">
+          <span class="status-dot status-empty"></span>
+          <span class="status-text">No data loaded</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Upload Banner (shown when no data) -->
+    <div class="upload-banner" id="uploadBanner">
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">⬆</div>
+        <div class="upload-title">Drop your metrics CSV here</div>
+        <div class="upload-sub">or <label for="fileInput" class="file-link">browse files</label></div>
+        <input type="file" id="fileInput" accept=".csv" style="display:none" />
+        <div class="upload-hint">Expects: Metric, Jan-26, Feb-26 ... format</div>
+      </div>
+      <div class="upload-sample">
+        <button class="btn-ghost" id="loadSample">Load sample data</button>
+      </div>
+    </div>
+
+    <!-- Pages -->
+    <main class="content" id="mainContent" style="display:none">
+
+      <!-- ═══════ OVERVIEW PAGE ═══════ -->
+      <section class="page active" id="page-overview">
+        <div class="page-header">
+          <h1 class="page-title">Executive Overview</h1>
+          <span class="page-subtitle" id="overviewSubtitle">Latest period snapshot</span>
+        </div>
+        <div class="kpi-grid" id="overviewKpis"></div>
+      </section>
+
+      <!-- ═══════ ADOPTION PAGE ═══════ -->
+      <section class="page" id="page-adoption">
+        <div class="page-header">
+          <h1 class="page-title">Adoption Metrics</h1>
+          <span class="page-subtitle">Calculated rates vs. prior period</span>
+        </div>
+        <div class="kpi-grid" id="adoptionKpis"></div>
+      </section>
+
+      <!-- ═══════ HEALTH PAGE ═══════ -->
+      <section class="page" id="page-health">
+        <div class="page-header">
+          <h1 class="page-title">Customer Health Score</h1>
+          <span class="page-subtitle">Composite weighted indicator</span>
+        </div>
+        <div class="health-layout">
+          <div class="health-score-card" id="healthScoreCard"></div>
+          <div class="health-breakdown card" id="healthBreakdown"></div>
+        </div>
+        <div class="health-history card" id="healthHistory">
+          <div class="chart-header"><span class="chart-title">Health Score Trend</span></div>
+          <div class="chart-wrap"><canvas id="healthChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ═══════ TRENDS PAGE ═══════ -->
+      <section class="page" id="page-trends">
+        <div class="page-header">
+          <h1 class="page-title">Trend Analysis</h1>
+          <span class="page-subtitle">Month-over-month performance</span>
+        </div>
+        <div class="multi-metric-selector card" id="multiMetricSelector">
+          <div class="chart-header">
+            <span class="chart-title">Multi-Metric Comparison</span>
+            <div id="metricCheckboxes" class="metric-checkboxes"></div>
+          </div>
+          <div class="chart-wrap chart-tall"><canvas id="multiChart"></canvas></div>
+        </div>
+        <div class="chart-grid" id="trendCharts"></div>
+      </section>
+
+      <!-- ═══════ DISTRIBUTION PAGE ═══════ -->
+      <section class="page" id="page-distribution">
+        <div class="page-header">
+          <h1 class="page-title">Usage Distribution</h1>
+          <span class="page-subtitle">Latest month breakdown</span>
+        </div>
+        <div class="distribution-layout">
+          <div class="card donut-card">
+            <div class="chart-header"><span class="chart-title">User Mix</span></div>
+            <div class="chart-wrap chart-donut"><canvas id="donutChart"></canvas></div>
+          </div>
+          <div class="card donut-stats" id="donutStats"></div>
+        </div>
+      </section>
+
+      <!-- ═══════ INSIGHTS PAGE ═══════ -->
+      <section class="page" id="page-insights">
+        <div class="page-header">
+          <h1 class="page-title">Adoption Insights</h1>
+          <span class="page-subtitle">Auto-generated observations from your data</span>
+        </div>
+        <div class="insights-grid" id="insightsGrid"></div>
+      </section>
+
+      <!-- ═══════ EXPLORER PAGE ═══════ -->
+      <section class="page" id="page-explorer">
+        <div class="page-header">
+          <h1 class="page-title">Metrics Explorer</h1>
+          <span class="page-subtitle">Deep-dive into any single metric</span>
+        </div>
+        <div class="explorer-controls card">
+          <label class="filter-label">Select metric</label>
+          <select id="explorerMetric" class="filter-select explorer-select"></select>
+        </div>
+        <div class="explorer-layout" id="explorerLayout">
+          <div class="kpi-grid explorer-kpis" id="explorerKpis"></div>
+          <div class="card explorer-chart-card">
+            <div class="chart-header"><span class="chart-title" id="explorerChartTitle">—</span></div>
+            <div class="chart-wrap"><canvas id="explorerChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ HISTORICAL PAGE ═══════ -->
+      <section class="page" id="page-historical">
+        <div class="page-header">
+          <h1 class="page-title">Historical Comparison</h1>
+          <span class="page-subtitle">Full metric × month table</span>
+        </div>
+        <div class="card table-card">
+          <div class="table-toolbar">
+            <input type="text" id="tableSearch" class="table-search" placeholder="Search metrics…" />
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="historicalTable">
+              <thead id="historicalHead"></thead>
+              <tbody id="historicalBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
