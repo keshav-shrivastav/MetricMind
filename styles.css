@@ -981,3 +981,207 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ═══════════════════════════════════════════════
+   MULTI-CUSTOMER ADDITIONS
+   ═══════════════════════════════════════════════ */
+
+/* ─── Customer Roster (sidebar) ─── */
+.customer-roster-section {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 10px 0 6px;
+}
+
+.roster-header {
+  display: flex;
+  align-items: center;
+  padding: 0 14px 6px;
+  gap: 6px;
+}
+
+.roster-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.roster-add-btn {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--transition), background var(--transition);
+}
+.roster-add-btn:hover {
+  color: var(--accent-cyan);
+  background: var(--accent-cyan-dim);
+}
+
+.customer-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0 8px 4px;
+}
+
+.roster-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 8px 8px;
+  font-style: italic;
+}
+
+.roster-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition);
+  position: relative;
+}
+.roster-item:hover { background: var(--bg-hover); }
+.roster-item.active { background: var(--bg-elevated); }
+.roster-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 4px; bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent-cyan);
+}
+
+.roster-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.roster-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 110px;
+}
+.roster-item.active .roster-name { color: var(--text-primary); }
+
+.roster-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.roster-item:hover .roster-actions { opacity: 1; }
+
+.roster-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: color var(--transition), background var(--transition);
+  line-height: 1;
+}
+.roster-btn:hover { background: var(--bg-hover); }
+.roster-rename:hover { color: var(--accent-cyan); }
+.roster-remove:hover { color: var(--accent-red); }
+
+/* ─── Customer Tab Bar (top of each page) ─── */
+.customer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.cust-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.cust-tab:hover {
+  border-color: var(--tab-color, var(--accent-cyan));
+  color: var(--text-primary);
+}
+.cust-tab.active {
+  background: color-mix(in srgb, var(--tab-color, var(--accent-cyan)) 15%, transparent);
+  border-color: var(--tab-color, var(--accent-cyan));
+  color: var(--tab-color, var(--accent-cyan));
+}
+
+.cust-tab-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ─── KPI subtitle (customer name label) ─── */
+.kpi-subtitle {
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+/* ─── Compare Page ─── */
+.compare-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compare-health-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 8px 0 4px;
+}
+
+.compare-health-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.compare-health-name {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ─── Upload hint update ─── */
+.upload-multi-hint {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
